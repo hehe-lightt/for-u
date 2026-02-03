@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Forever, Komal</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; font-family: 'Georgia', serif; background: #fffafa; scroll-behavior: smooth; overflow-x: hidden; }
+        
+        /* THE CINEMATIC FADE OVERLAY */
+        #fade-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #111; z-index: 100; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; transition: opacity 2s ease, visibility 2s;
+        }
+
+        .section { min-height: 100vh; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; box-sizing: border-box; }
+
+        #hero { background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%); opacity: 0; transition: opacity 2.5s ease; }
+        
+        /* Love Meter */
+        .progress-container { width: 80%; max-width: 400px; height: 12px; background: #333; border-radius: 10px; margin: 20px 0; overflow: hidden; border: 1px solid #ff4081; }
+        #progress-bar { width: 0%; height: 100%; background: #ff4081; transition: width 0.1s linear; }
+        #love-percent { font-size: 4.5rem; font-weight: bold; color: #ff4081; text-shadow: 0 0 20px rgba(255, 64, 129, 0.5); }
+
+        /* Smooth Content Reveals */
+        .hidden { opacity: 0; transform: translateY(40px); pointer-events: none; transition: all 1.2s ease; display: none; }
+        .visible { opacity: 1; transform: translateY(0); pointer-events: all; display: flex; }
+
+        .letter-box { 
+            max-width: 600px; padding: 40px; background: white; border-radius: 30px; 
+            box-shadow: 0 20px 60px rgba(216, 27, 96, 0.15); line-height: 2; font-size: 1.15rem; 
+            border-left: 12px solid #ff4081; text-align: left; color: #333; 
+        }
+        
+        button { padding: 16px 40px; font-size: 1.2rem; border-radius: 50px; border: none; cursor: pointer; margin: 10px; font-weight: bold; transition: 0.4s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .btn-main { background: #d81b60; color: white; }
+        .btn-no { background: #ffcdd2; color: #d81b60; }
+        #final-celebration { background: #d81b60; color: white; transition: background 1s; }
+        .highlight { color: #ff4081; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-tenderness.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="fade-overlay">
+        <h2 id="meter-text" style="font-weight: lighter; letter-spacing: 2px;">CALIBRATING AFFECTION...</h2>
+        <div id="love-percent">0%</div>
+        <div class="progress-container" id="p-cont">
+            <div id="progress-bar"></div>
+        </div>
+        <button id="start-btn" class="btn-main" onclick="startMeter()">Measure Love for Komal</button>
+        <div id="uncountable-wrap" style="display:none;">
+            <h2 style="color:#ff4081; font-size: 2.2rem; margin-bottom: 20px;">Actually, my love is uncountable for you! ❤️</h2>
+            <button class="btn-main" onclick="cinematicFade()">Enter The Surprise</button>
+        </div>
+    </div>
+
+    <div class="section" id="hero">
+        <div style="font-size: 70px; margin-bottom: 20px;">🌹</div>
+        <h1>Happy Birthday, Komal!</h1>
+        <p style="font-size: 1.4rem; color: #666;">You've unlocked the secret portal. But first...</p>
+        <h2 style="color: #ad1457; font-style: italic; font-size: 2rem;">Do you love me back?</h2>
+        <div>
+            <button class="btn-main" onclick="revealLetter()">Yes, obviously! 😍</button>
+            <button class="btn-no" onclick="howDareYou()">No 🏃‍♀️</button>
+        </div>
+    </div>
+
+    <div class="section hidden" id="letter-section">
+        <div class="letter-box">
+            <p>Dearest <span class="highlight">Komal</span>,</p>
+            <p>Congratulations! You’ve passed the test. Happy Birthday to my favorite person! Honestly, you’re like a software update that actually made my life better instead of just taking up space. You’re the 'Skip Ad' button of my world—you just make everything better instantly.</p>
+            <p>I’ve realized that a person as legendary as you deserves more than just a regular gift. I’ve decided you’re under a <strong>Lifetime Subscription to Me</strong>. No monthly fees, but plenty of "Where do you want to eat?" debates. I want to be the one who scares away the spiders and loves you through every single one of your birthdays. I want you in my life <span class="highlight">forever</span>.</p>
+            <button class="btn-main" style="width: 100%; margin-top: 20px;" onclick="celebrate()">Click for your Grand Surprise! ✨</button>
+        </div>
+    </div>
+
+    <div class="section hidden" id="final-celebration">
+        </div>
+
+    <script>
+        function startMeter() {
+            document.getElementById('start-btn').style.display = 'none';
+            let percent = 0;
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('love-percent');
+            const interval = setInterval(() => {
+                percent += 20; 
+                if (percent > 1000) {
+                    clearInterval(interval);
+                    text.innerHTML = "1000%";
+                    setTimeout(() => {
+                        text.style.display = 'none';
+                        document.getElementById('p-cont').style.display = 'none';
+                        document.getElementById('meter-text').style.display = 'none';
+                        document.getElementById('uncountable-wrap').style.display = 'block';
+                        confetti({ particleCount: 150, spread: 100, origin: { y: 0.7 } });
+                    }, 800);
+                } else {
+                    bar.style.width = (percent / 10) + "%";
+                    text.innerHTML = percent + "%";
+                }
+            }, 40);
+        }
+
+        function cinematicFade() {
+            const overlay = document.getElementById('fade-overlay');
+            const hero = document.getElementById('hero');
+            overlay.style.opacity = '0'; 
+            setTimeout(() => {
+                overlay.style.visibility = 'hidden';
+                hero.style.opacity = '1'; 
+            }, 2000);
+        }
+
+        function howDareYou() {
+            alert("😡 ACCESS DENIED! Komal, you know the answer is Yes! Try again!");
+        }
+
+        function revealLetter() {
+            document.getElementById("bgMusic").play();
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            const letter = document.getElementById('letter-section');
+            letter.classList.remove('hidden');
+            letter.classList.add('visible');
+            setTimeout(() => { letter.scrollIntoView({ behavior: 'smooth' }); }, 400);
+        }
+
+        function celebrate() {
+            const final = document.getElementById('final-celebration');
+            final.classList.remove('hidden');
+            final.classList.add('visible');
+            
+            // Massive Birthday Confetti Storm
+            var end = Date.now() + (12 * 1000);
+            (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ffffff', '#ff4081', '#ffd700'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ffffff', '#ff4081', '#ffd700'] });
+              if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+
+            final.innerHTML = `
+                <h1 style="color:white; font-size: 4.5rem;">HAPPY BIRTHDAY KOMAL! ❤️</h1>
+                <p style="font-size: 2rem;">May your day be as amazing as you are!</p>
+                <div style="font-size: 80px; margin-top: 20px;">🎂🍦🎈🎁👑✨</div>
+                <p style="margin-top: 30px; font-style: italic;">I love you to the moon and back!</p>
+            `;
+            final.style.background = "#ff1744";
+            setTimeout(() => { final.scrollIntoView({ behavior: 'smooth' }); }, 400);
+        }
+    </script>
+</body>
+          </html>
